@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chaymae — Contrôle de Gestion & Audit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #F6F9F6;
+    --paper-line: rgba(14,107,107,0.10);
+    --ink: #122726;
+    --ink-soft: #3E5654;
+    --teal: #0B5D52;
+    --teal-deep: #08423B;
+    --ochre: #C2791A;
+    --brick: #A63A2C;
+    --line: rgba(18,39,38,0.14);
+    --white: #FFFFFF;
+    --radius: 3px;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+  }
+
+  body{
+    margin:0;
+    background:
+      repeating-linear-gradient(0deg, var(--paper-line) 0 1px, transparent 1px 32px),
+      repeating-linear-gradient(90deg, var(--paper-line) 0 1px, transparent 1px 32px),
+      var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  a{color:inherit;}
+  ::selection{background:var(--ochre); color:var(--white);}
+
+  :focus-visible{
+    outline:2px solid var(--brick);
+    outline-offset:3px;
+  }
+
+  .wrap{
+    max-width:1040px;
+    margin:0 auto;
+    padding:0 28px;
+  }
+
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--teal);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:18px; height:1px;
+    background:var(--teal);
+    display:inline-block;
+  }
+
+  h1,h2,h3{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    margin:0;
+    letter-spacing:-0.01em;
+  }
+
+  /* ===== NAV ===== */
+  nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(246,249,246,0.88);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 28px;
+  }
+  .nav-mark{
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:600;
+    font-size:14px;
+    letter-spacing:0.02em;
+  }
+  .nav-mark span{color:var(--teal);}
+  .nav-links{
+    display:flex; gap:26px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+  }
+  .nav-links a{
+    text-decoration:none; color:var(--ink-soft);
+    padding-bottom:3px; border-bottom:1px solid transparent;
+    transition:color .2s, border-color .2s;
+  }
+  .nav-links a:hover{color:var(--teal); border-color:var(--teal);}
+  @media (max-width:640px){ .nav-links{gap:14px; font-size:10.5px;} }
+
+  /* ===== HERO ===== */
+  header.hero{
+    padding:86px 0 60px;
+    border-bottom:1px solid var(--line);
+    position:relative;
+  }
+  .hero-top{
+    display:flex; justify-content:space-between; align-items:flex-start; gap:30px;
+    flex-wrap:wrap;
+  }
+  .hero h1{
+    font-size:clamp(40px, 6vw, 68px);
+    line-height:1.02;
+    margin-top:14px;
+  }
+  .hero h1 em{
+    font-style:normal; color:var(--teal);
+    position:relative;
+  }
+  .hero-role{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:15px;
+    color:var(--ink-soft);
+    margin-top:16px;
+    max-width:520px;
+  }
+  .hero-stamp{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    text-align:right;
+    color:var(--ink-soft);
+    border:1px solid var(--line);
+    padding:10px 14px;
+    background:var(--white);
+    min-width:180px;
+  }
+  .hero-stamp b{display:block; color:var(--teal); font-size:12px; letter-spacing:.04em;}
+
+  .hero-tags{
+    margin-top:34px;
+    display:flex; flex-wrap:wrap; gap:10px;
+  }
+  .tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    padding:6px 11px;
+    border:1px solid var(--line);
+    background:var(--white);
+    color:var(--ink-soft);
+  }
+
+  /* ===== SECTION shell ===== */
+  section{padding:64px 0;}
+  section + section{border-top:1px solid var(--line);}
+  .section-head{margin-bottom:34px;}
+  .section-head h2{font-size:clamp(26px,3.4vw,34px); margin-top:10px;}
+
+  .reveal{opacity:0; transform:translateY(16px); transition:opacity .6s ease, transform .6s ease;}
+  .reveal.in-view{opacity:1; transform:translateY(0);}
+
+  /* ===== ABOUT ===== */
+  .about-grid{
+    display:grid; grid-template-columns:1.3fr 1fr; gap:48px;
+  }
+  @media (max-width:760px){ .about-grid{grid-template-columns:1fr;} }
+  .about-grid p{color:var(--ink-soft); font-size:15.5px;}
+  .about-grid p + p{margin-top:14px;}
+  .fact-list{
+    border:1px solid var(--line); background:var(--white);
+  }
+  .fact-row{
+    display:flex; justify-content:space-between; gap:16px;
+    padding:13px 16px;
+    font-size:13.5px;
+  }
+  .fact-row + .fact-row{border-top:1px solid var(--line);}
+  .fact-row .k{color:var(--ink-soft); font-family:'IBM Plex Mono', monospace; font-size:12px;}
+  .fact-row .v{text-align:right; font-weight:500;}
+
+  /* ===== SKILLS ===== */
+  .skill-groups{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  @media (max-width:760px){ .skill-groups{grid-template-columns:1fr;} }
+  .skill-cell{
+    background:var(--white);
+    padding:22px 22px 24px;
+  }
+  .skill-cell .cell-ref{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px; color:var(--teal);
+    margin-bottom:10px; display:block;
+  }
+  .skill-cell h3{font-size:16px; margin-bottom:12px;}
+  .skill-cell ul{margin:0; padding:0; list-style:none;}
+  .skill-cell li{
+    font-size:13.5px; color:var(--ink-soft);
+    padding:6px 0; display:flex; align-items:center; gap:8px;
+  }
+  .skill-cell li::before{
+    content:"✓"; color:var(--teal); font-size:11px; font-weight:600;
+  }
+
+  /* ===== SIGNATURE: LIVE ÉCART WIDGET ===== */
+  .widget{
+    border:1px solid var(--line);
+    background:var(--white);
+    display:grid; grid-template-columns:1fr 1fr;
+  }
+  @media (max-width:760px){ .widget{grid-template-columns:1fr;} }
+  .widget-form{ padding:28px 30px; border-right:1px solid var(--line); }
+  @media (max-width:760px){ .widget-form{border-right:none; border-bottom:1px solid var(--line);} }
+  .widget-form h3{font-size:16px; margin-bottom:4px;}
+  .widget-form .hint{font-size:12.5px; color:var(--ink-soft); margin-bottom:20px;}
+  .field{margin-bottom:14px;}
+  .field label{
+    display:block; font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px; color:var(--ink-soft); margin-bottom:5px; text-transform:uppercase; letter-spacing:.04em;
+  }
+  .field input{
+    width:100%; padding:9px 10px;
+    border:1px solid var(--line); background:var(--paper);
+    font-family:'IBM Plex Mono', monospace; font-size:14px; color:var(--ink);
+  }
+  .field input:focus{border-color:var(--teal);}
+  .formula{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px; color:var(--teal);
+    background:rgba(11,93,82,0.06);
+    padding:8px 10px; margin-top:16px;
+  }
+  .widget-out{
+    padding:28px 30px;
+    display:flex; flex-direction:column; justify-content:center;
+    position:relative; overflow:hidden;
+  }
+  .out-row{display:flex; justify-content:space-between; align-items:baseline; padding:8px 0;}
+  .out-row .k{font-size:13px; color:var(--ink-soft);}
+  .out-row .v{font-family:'IBM Plex Mono', monospace; font-size:20px; font-weight:600;}
+  .out-row.ecart .v{font-size:26px;}
+  .out-row.ecart .v.ok{color:var(--teal);}
+  .out-row.ecart .v.bad{color:var(--brick);}
+  .stamp{
+    position:absolute; right:26px; top:26px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px; font-weight:600; letter-spacing:.08em;
+    border:2px solid var(--teal); color:var(--teal);
+    padding:6px 12px; transform:rotate(-8deg);
+    opacity:0; transition:opacity .35s ease, transform .35s ease;
+  }
+  .stamp.show{opacity:1; transform:rotate(-8deg) scale(1);}
+  .stamp.bad{border-color:var(--brick); color:var(--brick);}
+
+  /* ===== PROJECTS: WORKBOOK TABS ===== */
+  .workbook{
+    border:1px solid var(--line);
+    background:var(--white);
+  }
+  .sheet{
+    display:none;
+    padding:32px 30px 30px;
+    min-height:280px;
+  }
+  .sheet.active{display:block;}
+  .sheet .cell-ref{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--teal); display:block; margin-bottom:8px;
+  }
+  .sheet h3{font-size:21px; margin-bottom:6px;}
+  .sheet .role{
+    font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--ochre); margin-bottom:16px;
+  }
+  .sheet p{color:var(--ink-soft); font-size:14.5px; max-width:640px;}
+  .sheet ul{margin:16px 0 0; padding:0; list-style:none; display:grid; grid-template-columns:1fr 1fr; gap:8px 24px;}
+  @media (max-width:640px){ .sheet ul{grid-template-columns:1fr;} }
+  .sheet li{font-size:13.5px; color:var(--ink-soft); display:flex; gap:8px;}
+  .sheet li::before{content:"›"; color:var(--teal); font-weight:600;}
+  .tabbar{
+    display:flex; flex-wrap:wrap;
+    border-top:1px solid var(--line);
+    background:var(--paper);
+  }
+  .tabbtn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    padding:11px 16px;
+    border:none; border-right:1px solid var(--line);
+    background:transparent; color:var(--ink-soft);
+    cursor:pointer;
+  }
+  .tabbtn.active{
+    background:var(--white); color:var(--teal); font-weight:600;
+    box-shadow:inset 0 2px 0 var(--teal);
+  }
+  .tabbtn:hover{color:var(--teal);}
+
+  /* ===== TIMELINE ===== */
+  .timeline{border-left:1px solid var(--line); margin-left:6px;}
+  .tl-item{position:relative; padding:0 0 34px 28px;}
+  .tl-item:last-child{padding-bottom:0;}
+  .tl-item::before{
+    content:""; position:absolute; left:-5px; top:4px;
+    width:9px; height:9px; border-radius:50%;
+    background:var(--paper); border:2px solid var(--teal);
+  }
+  .tl-date{font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:var(--teal); text-transform:uppercase; letter-spacing:.05em;}
+  .tl-item h3{font-size:16.5px; margin-top:6px;}
+  .tl-item .org{font-size:13px; color:var(--ochre); font-family:'IBM Plex Mono', monospace; margin-top:2px;}
+  .tl-item p{font-size:14px; color:var(--ink-soft); margin-top:8px; max-width:600px;}
+
+  /* ===== CONTACT ===== */
+  .contact-wrap{
+    display:flex; justify-content:space-between; align-items:flex-end; gap:30px; flex-wrap:wrap;
+  }
+  .contact-wrap h2{font-size:clamp(28px,4vw,42px); max-width:520px;}
+  .contact-list{font-family:'IBM Plex Mono', monospace; font-size:14px;}
+  .contact-list a{text-decoration:none; border-bottom:1px solid var(--line);}
+  .contact-list a:hover{border-color:var(--teal); color:var(--teal);}
+  .contact-row{padding:8px 0; display:flex; gap:10px;}
+  .contact-row .k{color:var(--ink-soft); min-width:76px;}
+
+  footer{
+    padding:26px 0 40px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px; color:var(--ink-soft);
+    text-align:center;
+  }
+
+  .btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px; text-transform:uppercase; letter-spacing:.05em;
+    background:var(--teal); color:var(--white);
+    border:none; padding:11px 18px; cursor:pointer;
+    transition:background .2s;
+  }
+  .btn:hover{background:var(--teal-deep);}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="nav-mark">CHAYMAE<span>.xlsx</span></div>
+    <div class="nav-links">
+      <a href="#apropos">À propos</a>
+      <a href="#competences">Compétences</a>
+      <a href="#projets">Projets</a>
+      <a href="#parcours">Parcours</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-top">
+      <div>
+        <div class="eyebrow">Cellule 01 — Identité</div>
+        <h1>Chaymae<br><em>Contrôle de gestion &amp; Audit</em></h1>
+        <p class="hero-role">Diplômée de l'ENCG Marrakech (mention Bien) — je transforme des flux d'achats, de stocks et de trésorerie en tableaux de bord fiables et en décisions. Excel, Power BI, VBA, et une vraie entreprise pour terrain d'exercice.</p>
+      </div>
+      <div class="hero-stamp">
+        <b>STATUT</b>
+        Ouverte aux opportunités<br>
+        Casablanca · Marrakech
+      </div>
+    </div>
+    <div class="hero-tags">
+      <span class="tag">Contrôle de gestion</span>
+      <span class="tag">Audit financier</span>
+      <span class="tag">Power BI</span>
+      <span class="tag">Power Query</span>
+      <span class="tag">VBA</span>
+      <span class="tag">ERP Odoo</span>
+    </div>
+  </div>
+</header>
+
+<section id="apropos">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Cellule 02 — À propos</div>
+      <h2>Une contrôleuse de gestion qui préfère les preuves aux promesses.</h2>
+    </div>
+    <div class="about-grid reveal">
+      <div>
+        <p>Je sors de l'ENCG Marrakech avec une spécialisation en Audit et Contrôle de Gestion. Plutôt que d'attendre un premier poste pour prouver ce que je sais faire, j'ai pris en charge le reporting et le contrôle de stock d'El Azizi Distribution, l'entreprise familiale de distribution d'eau — achats, stockage, ventes, transport et gestion des palettes y passent chaque semaine par mes tableaux.</p>
+        <p>C'est ce terrain réel, combiné à mes stages en audit (feuilles de travail, dossiers de révision) et en contrôle de gestion, qui nourrit chaque outil présenté ici : rien n'est un exercice académique isolé, tout a servi à trancher une vraie question de gestion.</p>
+      </div>
+      <div class="fact-list">
+        <div class="fact-row"><span class="k">FORMATION</span><span class="v">ENCG Marrakech</span></div>
+        <div class="fact-row"><span class="k">SPÉCIALISATION</span><span class="v">Audit &amp; Contrôle de gestion</span></div>
+        <div class="fact-row"><span class="k">MENTION</span><span class="v">Bien</span></div>
+        <div class="fact-row"><span class="k">MISSION ACTUELLE</span><span class="v">Consultante interne — El Azizi Distribution</span></div>
+        <div class="fact-row"><span class="k">ZONES</span><span class="v">Casablanca · Marrakech</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="competences">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Cellule 03 — Compétences</div>
+      <h2>La boîte à outils, rangée par usage réel.</h2>
+    </div>
+    <div class="skill-groups reveal">
+      <div class="skill-cell">
+        <span class="cell-ref">A1</span>
+        <h3>Analyse &amp; reporting</h3>
+        <ul>
+          <li>Excel avancé (SUMIFS, INDEX/MATCH)</li>
+          <li>Tableaux croisés dynamiques</li>
+          <li>Power Query — consolidation</li>
+          <li>Power BI — tableaux de bord</li>
+        </ul>
+      </div>
+      <div class="skill-cell">
+        <span class="cell-ref">B1</span>
+        <h3>Automatisation</h3>
+        <ul>
+          <li>VBA — modèles de facturation</li>
+          <li>ERP Odoo</li>
+          <li>Rafraîchissement en un clic</li>
+          <li>Pseudo-slicers interactifs</li>
+        </ul>
+      </div>
+      <div class="skill-cell">
+        <span class="cell-ref">C1</span>
+        <h3>Contrôle &amp; audit</h3>
+        <ul>
+          <li>Cycles Achats / Ventes / Trésorerie</li>
+          <li>Écarts d'inventaire, démarque</li>
+          <li>Coûts ABC (inducteurs, coût de revient)</li>
+          <li>Analyse des écarts volume/prix</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="demo">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Cellule 04 — Démonstration</div>
+      <h2>Un contrôle de stock, en direct.</h2>
+    </div>
+    <div class="widget reveal">
+      <div class="widget-form">
+        <h3>Vérification d'écart d'inventaire</h3>
+        <div class="hint">Entrez vos chiffres — le calcul suit la logique que j'applique chaque semaine chez El Azizi Distribution.</div>
+        <div class="field">
+          <label for="si">Stock initial</label>
+          <input type="number" id="si" value="1200">
+        </div>
+        <div class="field">
+          <label for="e">Entrées</label>
+          <input type="number" id="e" value="450">
+        </div>
+        <div class="field">
+          <label for="s">Sorties</label>
+          <input type="number" id="s" value="380">
+        </div>
+        <div class="field">
+          <label for="sr">Stock réel constaté</label>
+          <input type="number" id="sr" value="1270">
+        </div>
+        <div class="formula">SF théorique = Stock initial + Entrées − Sorties</div>
+      </div>
+      <div class="widget-out">
+        <div class="stamp" id="stamp">VÉRIFIÉ</div>
+        <div class="out-row"><span class="k">Stock final théorique</span><span class="v" id="sf">—</span></div>
+        <div class="out-row"><span class="k">Stock réel constaté</span><span class="v" id="srOut">—</span></div>
+        <div class="out-row ecart"><span class="k">Écart</span><span class="v" id="ecart">—</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="projets">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Cellule 05 — Projets</div>
+      <h2>Un classeur, quatre feuilles, quatre problèmes résolus.</h2>
+    </div>
+    <div class="workbook reveal">
+
+      <div class="sheet active" data-sheet="emo">
+        <span class="cell-ref">Suivi_Achats_EMO.xlsx</span>
+        <h3>Pilotage des achats et du stock — El Azizi Distribution</h3>
+        <div class="role">Rôle : Consultante interne — Reporting &amp; Contrôle de stock</div>
+        <p>Outil de suivi construit sur les opérations réelles de l'entreprise familiale de distribution d'eau : achats fournisseurs, stockage, ventes, coûts de transport et suivi des palettes/emballages consignés.</p>
+        <ul>
+          <li>Suivi achats/ventes en temps réel</li>
+          <li>Contrôle des écarts de stock</li>
+          <li>Coûts de transport ventilés</li>
+          <li>Traçabilité des palettes consignées</li>
+        </ul>
+      </div>
+
+      <div class="sheet" data-sheet="plastinor">
+        <span class="cell-ref">Plastinor_Industrie.xlsx</span>
+        <h3>Système de contrôle de gestion — 13 feuilles</h3>
+        <div class="role">Projet académique — cas fictif "Plastinor Industrie"</div>
+        <p>Classeur complet bâti sur une architecture SUMIFS / INDEX-MATCH, compatible LibreOffice, avec filtres interactifs pensés comme des pseudo-slicers pour rester utilisables sans macros.</p>
+        <ul>
+          <li>Coûts ABC (inducteurs d'activité)</li>
+          <li>Filtres interactifs sans macro</li>
+          <li>13 feuilles reliées entre elles</li>
+          <li>Charte visuelle marine/gris professionnelle</li>
+        </ul>
+      </div>
+
+      <div class="sheet" data-sheet="credits">
+        <span class="cell-ref">Suivi_des_credits.xlsx</span>
+        <h3>Suivi des crédits clients</h3>
+        <div class="role">Préparé pour un entretien contrôle de gestion — Marjane Group</div>
+        <p>Outil trois feuilles avec synthèse automatisée par SUMIF et tableau de bord de KPI, pour donner une visibilité immédiate sur les encours et les retards.</p>
+        <ul>
+          <li>Synthèse automatique (SUMIF)</li>
+          <li>Tableau de bord KPI</li>
+          <li>Structure en trois feuilles liées</li>
+          <li>Lecture rapide des encours</li>
+        </ul>
+      </div>
+
+      <div class="sheet" data-sheet="vba">
+        <span class="cell-ref">Facturation_VBA.xlsm</span>
+        <h3>Modèle de facturation automatisé</h3>
+        <div class="role">Conforme à la réglementation marocaine</div>
+        <p>Modèle piloté par VBA pour générer des factures conformes, complété par une consolidation des ventes via Power Query permettant un rafraîchissement en un clic depuis un dossier partagé.</p>
+        <ul>
+          <li>Génération automatisée par VBA</li>
+          <li>Conformité légale marocaine</li>
+          <li>Consolidation Power Query</li>
+          <li>Rafraîchissement en un clic</li>
+        </ul>
+      </div>
+
+      <div class="tabbar">
+        <button class="tabbtn active" data-target="emo">Suivi_Achats_EMO</button>
+        <button class="tabbtn" data-target="plastinor">Plastinor_Industrie</button>
+        <button class="tabbtn" data-target="credits">Suivi_credits</button>
+        <button class="tabbtn" data-target="vba">Facturation_VBA</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="parcours">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Cellule 06 — Parcours</div>
+      <h2>Chronologie.</h2>
+    </div>
+    <div class="timeline reveal">
+      <div class="tl-item">
+        <div class="tl-date">En cours</div>
+        <h3>Consultante interne — Reporting &amp; Contrôle de stock</h3>
+        <div class="org">El Azizi Distribution</div>
+        <p>Pilotage du reporting achats/ventes/stock, construction de tableaux de bord Power BI, fiabilisation des écarts d'inventaire sur l'activité de distribution d'eau.</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">Stage</div>
+        <h3>Formation pratique en contrôle de gestion</h3>
+        <div class="org">PKConsulting</div>
+        <p>Application concrète des méthodes de contrôle de gestion, en complément de la formation académique.</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">Stage</div>
+        <h3>Assistante audit</h3>
+        <div class="org">M&amp;B Global Advisoring</div>
+        <p>Préparation de feuilles de travail et de dossiers de révision, sur les cycles Achats/Ventes/Trésorerie/Immobilisations.</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">Diplôme</div>
+        <h3>Spécialisation Audit &amp; Contrôle de gestion — mention Bien</h3>
+        <div class="org">ENCG Marrakech</div>
+        <p>Coûts ABC, contrôle des stocks, analyse des écarts volume/prix, urbanisation ERP.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <div class="contact-wrap reveal">
+      <h2>On en parle ? J'apporte les tableaux, vous apportez le café.</h2>
+      <div class="contact-list">
+        <div class="contact-row"><span class="k">EMAIL</span><a href="mailto:chaymae.email@exemple.com">chaymae.email@exemple.com</a></div>
+        <div class="contact-row"><span class="k">TÉLÉPHONE</span><a href="tel:+212600000000">+212 6 00 00 00 00</a></div>
+        <div class="contact-row"><span class="k">LINKEDIN</span><a href="#">linkedin.com/in/chaymae</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Chaymae — Contrôle de gestion &amp; Audit — Casablanca / Marrakech
+</footer>
+
+<script>
+  // Reveal on scroll
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting){
+        entry.target.classList.add('in-view');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => io.observe(el));
+
+  // Workbook tabs
+  const tabs = document.querySelectorAll('.tabbtn');
+  const sheets = document.querySelectorAll('.sheet');
+  tabs.forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabs.forEach(b => b.classList.remove('active'));
+      sheets.forEach(s => s.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelector('.sheet[data-sheet="' + btn.dataset.target + '"]').classList.add('active');
+    });
+  });
+
+  // Live écart calculator
+  const si = document.getElementById('si');
+  const e = document.getElementById('e');
+  const s = document.getElementById('s');
+  const sr = document.getElementById('sr');
+  const sfOut = document.getElementById('sf');
+  const srOut = document.getElementById('srOut');
+  const ecartOut = document.getElementById('ecart');
+  const stamp = document.getElementById('stamp');
+
+  function fmt(n){
+    return new Intl.NumberFormat('fr-FR').format(n);
+  }
+
+  function compute(){
+    const vSi = parseFloat(si.value) || 0;
+    const vE = parseFloat(e.value) || 0;
+    const vS = parseFloat(s.value) || 0;
+    const vSr = parseFloat(sr.value) || 0;
+
+    const sf = vSi + vE - vS;
+    const ecart = vSr - sf;
+
+    sfOut.textContent = fmt(sf);
+    srOut.textContent = fmt(vSr);
+    ecartOut.textContent = (ecart >= 0 ? '+' : '') + fmt(ecart);
+    ecartOut.classList.remove('ok','bad');
+
+    stamp.classList.remove('show','bad');
+    if (ecart === 0){
+      ecartOut.classList.add('ok');
+      stamp.textContent = 'VALIDÉ';
+      stamp.classList.add('show');
+    } else {
+      ecartOut.classList.add('bad');
+      stamp.textContent = 'ÉCART';
+      stamp.classList.add('show','bad');
+    }
+  }
+
+  [si, e, s, sr].forEach(input => input.addEventListener('input', compute));
+  compute();
+</script>
+
+</body>
+</html>
